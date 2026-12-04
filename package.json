@@ -1,0 +1,21 @@
+{
+  "name": "clarix-ai-app",
+  "version": "1.0.0",
+  "description": "Clarix AI Official Mobile Application",
+  "main": "www/index.html",
+  "scripts": {
+    "build": "echo 'Static web assets ready in www/'",
+    "cap:init": "npx cap add android",
+    "cap:sync": "npx cap sync android",
+    "cap:assets": "npx @capacitor/assets generate --android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/cli": "^6.1.2",
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/splash-screen": "^6.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5"
+  }
+}
