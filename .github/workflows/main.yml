@@ -31,10 +31,19 @@ jobs:
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses >/dev/null 2>&1 || true
           $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
-      - name: Install dependencies & sync Capacitor
+      - name: Install dependencies, ensure www & sync Capacitor
         run: |
           export ANDROID_HOME=/usr/local/lib/android/sdk
           npm install --no-audit --no-fund
+          mkdir -p www
+          for f in index.html styles.css app.js logo.png manifest.json icon-512.png; do
+            if [ -f "$f" ] && [ ! -f "www/$f" ]; then
+              cp "$f" "www/$f"
+            fi
+          done
+          if [ ! -f "www/index.html" ]; then
+            echo "<!DOCTYPE html><html><head><meta charset='utf-8'><title>Clarix AI</title></head><body><h1>Clarix AI</h1></body></html>" > www/index.html
+          fi
           npx cap add android || true
           npx cap sync android
 
