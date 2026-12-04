@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clarix AI — مركز أدوات كلاريكس</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Outfit:wght@700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css" />
+  <link rel="icon" type="image/png" href="./logo.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-512.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Clarix AI" />
+  <meta name="theme-color" content="#0284c7" />
+</head>
+<body>
+
+  <!-- Entry Gate: Create Account / Login + 3 Plans (Free / Pro / Ultra) + Skip -->
+  <div id="entryGateModal" class="modal-backdrop gate-backdrop" aria-hidden="false">
+    <div class="gate-card" role="dialog" aria-modal="true">
+      <div class="gate-top">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div class="official-logo-wrap" style="width:46px; height:46px; border-radius:50%;">
+            <img src="./logo.png" alt="Clarix AI" class="official-logo-img" />
+          </div>
+          <div>
+            <div class="brand-title" style="font-size:1.35rem;">Clarix <span class="brand-ai-accent">AI</span></div>
+            <div class="gate-sub" data-i18n="gateSub">مرحباً بك! سجّل دخولك أو أنشئ حسابك للمتابعة</div>
+          </div>
+        </div>
+        <button id="gateSkipBtn" type="button" class="btn-gate-skip" data-i18n="gateSkipBtn">تخطي ↗</button>
+      </div>
+
+      <div id="gateAuthPane" class="gate-auth-pane">
+        <div class="gate-tabs">
+          <button type="button" id="gateTabSignup" class="gate-tab active" data-i18n="gateSignupTab">إنشاء حساب</button>
+          <button type="button" id="gateTabLogin" class="gate-tab" data-i18n="gateLoginTab">تسجيل دخول</button>
+        </div>
+
+        <form id="gateAuthForm" class="simple-form" style="margin-top:14px;">
+          <div id="gateSignupFields" class="form-row-2">
+            <div class="form-group">
+              <label for="gateName" data-i18n="accNameLbl">الاسم الكامل</label>
+              <input id="gateName" type="text" placeholder="مثال: همام" />
+            </div>
+            <div class="form-group">
+              <label for="gateBrand" data-i18n="accBrandLbl">اسم المشروع / الشركة</label>
+              <input id="gateBrand" type="text" placeholder="مثال: Clarix Studio" />
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="gateEmail" data-i18n="accEmailLbl">البريد الإلكتروني</label>
+              <input id="gateEmail" type="email" placeholder="name@example.com" required />
+            </div>
+            <div class="form-group">
+              <label for="gateCurrency" data-i18n="accCurLbl">العملة</label>
+              <select id="gateCurrency" class="form-select">
+                <option value="USD">USD ($)</option>
+                <option value="SYP">SYP (ل.س)</option>
+                <option value="SAR">SAR (ر.س)</option>
+                <option value="AED">AED (د.إ)</option>
+                <option value="EUR">EUR (€)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="action-row" style="margin-top:8px;">
+            <button type="submit" id="gateSubmitBtn" class="btn-primary" data-i18n="gateContinueBtn">متابعة واختيار الباقة ←</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="gatePlansPane" class="gate-plans-pane hidden-btn">
+        <div class="gate-plans-header">
+          <h3 data-i18n="gatePlansTitle">اختر الباقة المناسبة لحسابك</h3>
+          <p data-i18n="gatePlansSub">يمكنك البدء بالمجاني أو اختيار الباقة الاحترافية أو الألترا</p>
+        </div>
+
+        <div class="cycle-toggle-bar">
+          <button type="button" id="gateCycleMonthly" class="cycle-btn active" onclick="setBillingCycle('monthly')" data-i18n="cycleMonthly">شهري</button>
+          <button type="button" id="gateCycleYearly" class="cycle-btn" onclick="setBillingCycle('yearly')" data-i18n="cycleYearly">سنوي (وفر شهرين)</button>
+        </div>
+
+        <div class="three-plans-grid">
+          <div class="tier-card tier-pro">
+            <div class="tier-name" data-i18n="tierPro">البرو</div>
+            <div class="tier-price" id="gatePricePro">$2<span>/شهر</span></div>
+            <ul class="tier-list">
+              <li>✓ استخدام غير محدود لجميع الأدوات الـ 15</li>
+              <li>✓ فواتير وعروض أسعار بهوية وشعار مخصص</li>
+              <li>✓ تصدير Excel/CSV + دفتر العملاء والأرباح</li>
+              <li>✓ إرسال مباشر لواتساب بدون علامة المنصة</li>
+            </ul>
+            <button type="button" class="btn-primary tier-btn" onclick="selectGatePlanAndEnter('pro')" data-i18n="chooseProTierBtn">اختيار البرو</button>
+          </div>
+
+          <div class="tier-card tier-ultra">
+            <div class="tier-name" data-i18n="tierUltra">الألترا</div>
+            <div class="tier-price" id="gatePriceUltra">$20<span>/شهر</span></div>
+            <ul class="tier-list">
+              <li>✓ كل مزايا البرو + تصدير تقويم الموبايل (.ics)</li>
+              <li>✓ بطاقات مشاركة ومعاينة تفاعلية للعملاء</li>
+              <li>✓ أرشيف سجل دائم غير محدود + قوالب سريعة</li>
+              <li>✓ متابعة الخطط والمهام اليومية داخل لوحتك</li>
+            </ul>
+            <button type="button" class="btn-primary tier-btn ultra-btn" onclick="selectGatePlanAndEnter('ultra')" data-i18n="chooseUltraTierBtn">اختيار الألترا</button>
+          </div>
+
+          <div class="tier-card tier-super">
+            <div class="tier-name" data-i18n="tierSuper">سوبر ألترا</div>
+            <div class="tier-price" id="gatePriceSuper">$100<span>/شهر</span></div>
+            <ul class="tier-list">
+              <li>✓ صلاحيات أعمال كاملة مفتوحة بالكامل</li>
+              <li>✓ جداول وتحليلات متقدمة للفرق والمشاريع</li>
+              <li>✓ أولوية قصوى وتخصيص كامل للهوية والتقارير</li>
+              <li>✓ وصول فوري لكافة الميزات والتحديثات</li>
+            </ul>
+            <button type="button" class="btn-primary super-btn tier-btn" onclick="selectGatePlanAndEnter('super')" data-i18n="chooseSuperTierBtn">اختيار سوبر ألترا</button>
+          </div>
+        </div>
+
+        <div style="margin-top:12px; text-align:center;">
+          <button type="button" class="btn-gate-skip" onclick="enterMainApp()" data-i18n="gateSkipBtn">تخطي ↗</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="clarixTechCanvas" class="clarix-tech-canvas" aria-hidden="true"></canvas>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="official-logo-wrap" title="Clarix AI Official Logo">
+          <img src="./logo.png" alt="Clarix AI Official Logo" class="official-logo-img" />
+        </div>
+        <div>
+          <div class="brand-title">Clarix <span class="brand-ai-accent">AI</span></div>
+          <div class="brand-handle">@clarix0_ai</div>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <button id="navDashboardBtn" class="btn-ghost" type="button">
+          <span data-i18n="dashNav">📊 لوحتي</span>
+        </button>
+        <button id="navProBtn" class="btn-pro-nav" type="button">
+          <span data-i18n="proNav">⭐ اشتراك Pro</span>
+        </button>
+        <button id="navAccountBtn" class="btn-account-nav" type="button">
+          <span data-i18n="createAccountNav">إنشاء حساب</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-tech-glow" aria-hidden="true"></div>
+    <div class="container hero-inner">
+      <div id="userGreetingPill" class="hero-pill" data-i18n="heroPill">⚡ 12 أداة ذكية تحل مشاكل الشغل والحياة اليومية بدقة 100%</div>
+      <h1 class="hero-company-title">Clarix <span class="hero-title-accent">AI</span></h1>
+      <p class="company-bio" data-i18n="companyBio">
+        منصة متكاملة تجمع أقوى الأدوات العملية للشغل والحياة اليومية: حساب الأرباح وفرق الصرف، فحص العقود، الفواتير، تصفية الديون، ميزانية البيت والراتب، السفر والحقائب، السعرات والماء، وتخطيط الدراسة والمشاوير.
+      </p>
+
+      <div class="hero-cta-wrap">
+        <a href="#toolsSection" class="btn-browse-tools">
+          <span data-i18n="exploreEnginesBtn">ابدأ حل مشكلتك الآن</span>
+          <span>↓</span>
+        </a>
+        <button type="button" class="btn-promo-chip" onclick="openProSubModal()" data-i18n="heroPromoChip">
+          🎁 عرض خاص: Pro بـ $2/شهر أو $20/سنة
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <main id="toolsSection" class="container main-section">
+    <div class="section-head">
+      <div>
+        <h2 class="section-title" data-i18n="sectionTitle">أدوات الشغل والحياة اليومية (15 أداة)</h2>
+        <p class="section-sub" data-i18n="sectionSub">اختر الأداة التي تحتاجها الآن — واجهة بسيطة بالأزرار، حسابات دقيقة 100%، ونتائج جاهزة للنسخ أو الطباعة أو الإرسال عبر واتساب.</p>
+      </div>
+      <div class="search-wrap">
+        <input id="toolSearch" type="search" placeholder="ابحث عن مشكلة: عقد، تسوية، ربح، تسعير، فاتورة، ديون..." />
+      </div>
+    </div>
+
+    <div id="quickScenarioBar" class="smart-router-box">
+      <div class="smart-router-top">
+        <span class="qs-label" data-i18n="qsTitle">⚡ اكتب أو سجّل أي مشكلة في شغلك أو حياتك اليومية:</span>
+        <div class="inline-role-pills" id="inlineRolePills">
+          <button type="button" class="mini-role-btn active" onclick="selectRouterRole('all', this)">الكل</button>
+          <button type="button" class="mini-role-btn" onclick="selectRouterRole('store', this)">🏪 متجر/شركة</button>
+          <button type="button" class="mini-role-btn" onclick="selectRouterRole('freelancer', this)">💼 مستقل</button>
+          <button type="button" class="mini-role-btn" onclick="selectRouterRole('student', this)">🎓 طالب/موظف</button>
+        </div>
+        <span id="smartRouterVoiceStatus" class="voice-status" style="margin:0;"></span>
+      </div>
+      <div class="smart-router-input-row">
+        <input id="smartRouterInput" type="text" placeholder="مثلاً: مسافر 5 أيام ومعي 400$، وزني 85 وبدي أنحف، عميل طلب خصم، تقسيم راتبي الشهري..." />
+        <button id="smartRouterVoiceBtn" type="button" class="btn-voice" data-i18n="voiceStart">🎙️ صوت</button>
+        <button id="smartRouterGoBtn" type="button" class="btn-primary" style="padding:10px 18px;" data-i18n="smartGoBtn">حل مشكلتي ⚡</button>
+      </div>
+      <div id="smartRouterQuickPills" class="smart-router-pills">
+        <button type="button" class="qs-pill" onclick="routeProblemText(this.textContent)" data-i18n="qs1">🏠 تقسيم الراتب وميزانية البيت</button>
+        <button type="button" class="qs-pill" onclick="routeProblemText(this.textContent)" data-i18n="qs2">🧳 تخطيط السفر والحقائب</button>
+        <button type="button" class="qs-pill" onclick="routeProblemText(this.textContent)" data-i18n="qs3">🥗 حساب السعرات والماء اليومي</button>
+        <button type="button" class="qs-pill" onclick="routeProblemText(this.textContent)" data-i18n="qs4">🧾 إصدار فاتورة أو فحص عقد</button>
+      </div>
+    </div>
+
+    <div id="categoryTabsBar" class="category-tabs-bar">
+      <button type="button" class="cat-tab active" data-cat="all" data-i18n="catAll">✨ الكل</button>
+      <button type="button" class="cat-tab" data-cat="work" data-i18n="catWork">💼 شغل ومال</button>
+      <button type="button" class="cat-tab" data-cat="life" data-i18n="catLife">🏠 البيت والمشاوير</button>
+      <button type="button" class="cat-tab" data-cat="wellness" data-i18n="catWellness">🧳 الصحة والسفر والدراسة</button>
+    </div>
+
+    <div id="toolsGrid" class="tools-grid"></div>
+
+    <div id="toolsExpandWrap" class="tools-expand-wrap">
+      <button id="toggleAllToolsBtn" type="button" class="btn-expand-tools" data-i18n="showAllToolsBtn">📂 تصفح جميع الأدوات (15) ↓</button>
+    </div>
+  </main>
+
+  <div id="workspaceModal" class="modal-backdrop" aria-hidden="true">
+    <div id="modalCard" class="modal-card" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span id="modalNum" class="modal-num">01</span>
+          <div>
+            <div id="modalModeTag" class="mode-tag">وضع العمل السريع</div>
+            <h3 id="modalTitle">عنوان الأداة</h3>
+            <p id="modalDesc">شرح واضح ومبسط للأداة</p>
+          </div>
+        </div>
+        <button id="closeModal" class="btn-close" type="button" onclick="closeAnyOpenModal(this)" aria-label="Close">✕</button>
+      </div>
+
+      <div id="dailyQuotaBanner" class="daily-quota-banner"></div>
+
+      <div id="customToolStage" class="custom-tool-stage"></div>
+
+      <div class="modal-body">
+        <div class="panel input-panel">
+          <div class="panel-top">
+            <label for="toolInput" id="inputLabel">اكتب باختصار أو اختر من الأزرار أعلاه:</label>
+            <div class="input-helper-btns">
+              <button id="attachFileBtn" class="btn-attach" type="button" data-i18n="attachBtn">＋ ملف / صورة</button>
+              <input id="fileUploadInput" type="file" accept="image/*,.pdf,.doc,.docx,.txt,.csv,.xlsx" multiple hidden />
+              <button id="voiceBtn" class="btn-voice" type="button" data-i18n="voiceStart">🎙️ صوت</button>
+              <button id="fillSampleBtn" class="btn-sample" type="button" data-i18n="fillSample">✨ تعبئة مثال</button>
+            </div>
+          </div>
+
+          <div id="attachedFilesBar" class="attached-files-bar"></div>
+          <div id="voiceStatus" class="voice-status" aria-live="polite"></div>
+          <div id="quickFields" class="quick-fields"></div>
+          <textarea id="toolInput" rows="3" placeholder="اكتب جملة بسيطة أو اختر سيناريو جاهز بنقرة واحدة..."></textarea>
+
+          <div class="action-row">
+            <button id="runToolBtn" class="btn-primary" type="button" data-i18n="runBtn">إصدار النتيجة الآن ⚡</button>
+            <button id="clearInputBtn" class="btn-ghost" type="button" data-i18n="clearBtn">مسح</button>
+          </div>
+        </div>
+
+        <div class="panel output-panel">
+          <div class="panel-top">
+            <span class="output-title" data-i18n="outputHeader">النتيجة الجاهزة</span>
+            <div class="output-actions">
+              <button id="shareLinkBtn" class="btn-sample" type="button" onclick="copyShareableResultLink(this)" data-i18n="shareLinkBtn">🔗 نسخ رابط النتيجة</button>
+              <button id="exportIcsBtn" class="btn-sample hidden-btn" type="button" onclick="downloadCalendarIcs()" data-i18n="exportIcsBtn">📅 إضافة لتقويم هاتفي (.ics)</button>
+              <button id="exportCsvBtn" class="btn-sample hidden-btn" type="button" onclick="exportCurrentResultCsv()" data-i18n="exportCsvBtn">📊 تصدير Excel / CSV</button>
+              <button id="printReceiptBtn" class="btn-sample hidden-btn" type="button" onclick="window.print()" data-i18n="printBtn">🧾 طباعة / PDF</button>
+              <button id="copyResultBtn" class="btn-sample" type="button" data-i18n="copyBtn">📋 نسخ النتيجة</button>
+            </div>
+          </div>
+          <div id="outputContent" class="output-content">
+            <div class="empty-state" data-i18n="emptyOutput">
+              اختر من الأزرار الجاهزة أو جرّب مثالاً أو اكتب/سجّل صوتك للحصول على نتيجة واضحة فوراً.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Saved History Modal (Last 10 Items) -->
+  <div id="historyArchiveModal" class="modal-backdrop" aria-hidden="true">
+    <div class="simple-modal-card account-enterprise-card" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <div>
+          <div class="mode-tag" data-i18n="historyBadge">الأرشيف المحلي • آخر 3 عمليات (مجاني) / غير محدود (Pro)</div>
+          <h3 data-i18n="historyTitle">سجل الفواتير والعقود والنتائج المحفوظة</h3>
+          <p data-i18n="historySub">أعد فتح أي نتيجة أو فاتورة أو عقد تم توليده بضغطة واحدة للطباعة أو الحفظ PDF.</p>
+        </div>
+        <button id="closeHistoryModal" class="btn-close" type="button" onclick="closeAnyOpenModal(this)">✕</button>
+      </div>
+      <div id="historyArchiveList" class="history-archive-list"></div>
+      <div class="action-row" style="margin-top:14px;">
+        <button id="clearHistoryArchiveBtn" type="button" class="btn-ghost" style="color:#dc2626; border-color:#fecaca;" data-i18n="clearHistoryBtn">مسح السجل</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="infoDocModal" class="modal-backdrop" aria-hidden="true">
+    <div class="simple-modal-card info-doc-card" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <div>
+          <div id="infoDocBadge" class="mode-tag">Clarix AI</div>
+          <h3 id="infoDocTitle">عنوان القسم</h3>
+          <p id="infoDocSub">ملخص واضح ومباشر</p>
+        </div>
+        <button id="closeInfoDocModal" class="btn-close" type="button" onclick="closeAnyOpenModal(this)">✕</button>
+      </div>
+      <div id="infoDocBody" class="info-doc-body"></div>
+    </div>
+  </div>
+
+  <div id="accountModal" class="modal-backdrop" aria-hidden="true">
+    <div class="simple-modal-card account-enterprise-card" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div class="official-logo-wrap" style="width:42px; height:42px; border-radius:11px;">
+            <img src="./logo.png" alt="Clarix AI" class="official-logo-img" />
+          </div>
+          <div>
+            <div class="mode-tag" data-i18n="accBadge">مساحة عمل Clarix AI • إعداد الحساب</div>
+            <h3 id="accountModalTitle" data-i18n="accTitle">إنشاء حساب وتخصيص مساحة العمل</h3>
+            <p id="accountModalSub" data-i18n="accSub">خطوات سريعة لتجهيز هويتك التجارية وترويسة فواتيرك وعملتك المفضلة.</p>
+          </div>
+        </div>
+        <button id="closeAccountModal" class="btn-close" type="button" onclick="closeAnyOpenModal(this)">✕</button>
+      </div>
+
+      <div id="accStepIndicator" class="acc-stepper">
+        <div class="acc-step active" data-step-badge="1"><span>1</span> <strong data-i18n="step1Lbl">الهوية الأساسية</strong></div>
+        <div class="acc-step-line"></div>
+        <div class="acc-step" data-step-badge="2"><span>2</span> <strong data-i18n="step2Lbl">تخصيص العملة والنشاط</strong></div>
+        <div class="acc-step-line"></div>
+        <div class="acc-step" data-step-badge="3"><span>3</span> <strong data-i18n="step3Lbl">لوحة الحساب الجاهزة</strong></div>
+      </div>
+
+      <form id="simpleAccountForm" class="simple-form">
+        <div id="accStep1Pane" class="acc-pane">
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="accName" data-i18n="accNameLbl">الاسم الكامل</label>
+              <input id="accName" type="text" placeholder="مثال: أحمد المنصور" required />
+            </div>
+            <div class="form-group">
+              <label for="accBrand" data-i18n="accBrandLbl">اسم الشركة أو المشروع (للفواتير)</label>
+              <input id="accBrand" type="text" placeholder="مثال: استوديو الأفق الرقمي" />
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="accEmail" data-i18n="accEmailLbl">البريد الإلكتروني الرسمي</label>
+              <input id="accEmail" type="email" placeholder="name@company.com" required />
+            </div>
+            <div class="form-group">
+              <label for="accPhone" data-i18n="accPhoneLbl">رقم الهاتف / واتساب للترويسة</label>
+              <input id="accPhone" type="tel" placeholder="+963 / +966..." />
+            </div>
+          </div>
+
+          <div class="action-row" style="margin-top:6px;">
+            <button type="button" id="accNextToStep2Btn" class="btn-primary" data-i18n="accNextBtn">التالي: تخصيص العملة والنشاط ←</button>
+          </div>
+        </div>
+
+        <div id="accStep2Pane" class="acc-pane hidden-btn">
+          <div class="form-group">
+            <label data-i18n="accRoleLbl">طبيعة عملك الأساسية (لتوجيه المحركات الـ 8 تلقائياً)</label>
+            <div class="role-pills-grid" id="accRoleGrid">
+              <button type="button" class="role-pill active" data-role="freelancer" data-i18n="roleFreelancer">💼 مستقل / مقدم خدمات</button>
+              <button type="button" class="role-pill" data-role="business" data-i18n="roleBusiness">🏢 شركة / متجر تجاري</button>
+              <button type="button" class="role-pill" data-role="startup" data-i18n="roleStartup">🚀 مشروع ناشئ / تقني</button>
+              <button type="button" class="role-pill" data-role="personal" data-i18n="rolePersonal">📊 إدارة مالية شخصية</button>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="accCurrency" data-i18n="accCurLbl">العملة الافتراضية المعتمدة</label>
+              <select id="accCurrency" class="form-select">
+                <option value="USD">USD ($) — دولار أمريكي</option>
+                <option value="SYP">SYP (ل.س) — ليرة سورية</option>
+                <option value="SAR">SAR (ر.س) — ريال سعودي</option>
+                <option value="AED">AED (د.إ) — درهم إماراتي</option>
+                <option value="EUR">EUR (€) — يورو أوروبي</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="accTaxId" data-i18n="accTaxLbl">الرقم الضريبي أو السجل (اختياري)</label>
+              <input id="accTaxId" type="text" placeholder="مثال: TRN-90412" />
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="accCustomLogo" data-i18n="accLogoLbl">⭐ شعار شركتك الخاص للفواتير (ميزة Pro)</label>
+              <input id="accCustomLogo" type="file" accept="image/*" />
+            </div>
+            <div class="form-group">
+              <label for="accInvoiceColor" data-i18n="accColorLbl">⭐ لون ترويسة الفاتورة الرسمي (ميزة Pro)</label>
+              <select id="accInvoiceColor" class="form-select">
+                <option value="#050508">أسود ملكي فاخر (#050508)</option>
+                <option value="#b45309">ذهبي دافئ (#B45309)</option>
+                <option value="#0284c7">أزرق تقني (#0284C7)</option>
+                <option value="#047857">زمردي (#047857)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="action-row" style="margin-top:6px;">
+            <button type="button" id="accBackToStep1Btn" class="btn-ghost" data-i18n="accBackBtn">→ رجوع</button>
+            <button type="submit" class="btn-primary" data-i18n="accFinishBtn">إنشاء الحساب وتفعيل مساحة العمل ✓</button>
+          </div>
+        </div>
+      </form>
+
+      <div id="accCompletedDashboard" class="acc-dashboard hidden-btn">
+        <div class="acc-welcome-banner">
+          <div class="acc-avatar-circle" id="accAvatarInitials">CA</div>
+          <div style="flex:1;">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <strong id="dashUserName" style="font-size:1.12rem; color:#090d16;">Clarix User</strong>
+              <span class="verified-badge" data-i18n="verifiedBadge">✓ حساب مُفعّل</span>
+            </div>
+            <div id="dashBrandMeta" style="font-size:0.86rem; color:#475569;">@clarix0_ai • USD</div>
+          </div>
+          <button type="button" id="editAccProfileBtn" class="btn-sample" data-i18n="editProfileBtn">✏️ تعديل البيانات</button>
+        </div>
+
+        <div class="acc-stats-strip">
+          <div class="acc-stat-box">
+            <span data-i18n="statPlanLbl">الباقة الحالية</span>
+            <strong id="dashPlanName">Free Core (11 Tools)</strong>
+          </div>
+          <div class="acc-stat-box">
+            <span data-i18n="statCurLbl">العملة المربوطة</span>
+            <strong id="dashCurrencyVal">USD</strong>
+          </div>
+          <div class="acc-stat-box">
+            <span data-i18n="statHeaderLbl">ترويسة الفواتير</span>
+            <strong data-i18n="statReadyVal">جاهزة للطباعة ✓</strong>
+          </div>
+        </div>
+
+        <div class="acc-quick-launch">
+          <div style="font-size:0.86rem; font-weight:800; color:#090d16; margin-bottom:8px;" data-i18n="quickLaunchTitle">ابدأ مباشرة بأحد محركاتك المربوطة بحسابك:</div>
+          <div class="preset-chips-row">
+            <button type="button" class="preset-chip" onclick="document.getElementById('accountModal').classList.remove('open'); openTool(4);" data-i18n="qlInvoice">🧾 إصدار فاتورة باسم مشروعك</button>
+            <button type="button" class="preset-chip" onclick="document.getElementById('accountModal').classList.remove('open'); openTool(1);" data-i18n="qlProfit">📊 حساب صافي الربح ونقطة التعادل</button>
+            <button type="button" class="preset-chip" onclick="document.getElementById('accountModal').classList.remove('open'); openTool(2);" data-i18n="qlContract">🛡️ تدقيق عقد وكشف الفخاخ</button>
+          </div>
+        </div>
+
+        <div class="action-row" style="margin-top:16px; border-top:1px solid #e2e8f0; padding-top:14px;">
+          <button type="button" id="dashUpgradeProBtn" class="btn-primary" data-i18n="dashUpgradeBtn">⭐ ترقية الحساب إلى Pro</button>
+          <button type="button" id="logoutAccBtn" class="btn-ghost" style="color:#dc2626; border-color:#fecaca;" data-i18n="accLogoutBtn">تسجيل خروج</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="contactModal" class="modal-backdrop" aria-hidden="true">
+    <div class="simple-modal-card" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <div>
+          <div class="mode-tag" data-i18n="contactBadge">تواصل مباشر</div>
+          <h3 data-i18n="contactTitle">تواصل معنا</h3>
+          <p data-i18n="contactSub">اختر الوسيلة الأسرع للتواصل المباشر مع فريق Clarix AI:</p>
+        </div>
+        <button id="closeContactModal" class="btn-close" type="button" onclick="closeAnyOpenModal(this)">✕</button>
+      </div>
+
+      <div class="direct-contact-options">
+        <a href="https://x.com/clarix0_ai" target="_blank" rel="noopener" class="direct-channel-card x-channel">
+          <div class="channel-icon">𝕏</div>
+          <div class="channel-info">
+            <strong data-i18n="xChannelTitle">حسابنا الرسمي على منصة X</strong>
+            <span dir="ltr">@clarix0_ai</span>
+          </div>
+          <span class="channel-arrow">↗</span>
+        </a>
+
+        <a href="https://wa.me/2173083468" target="_blank" rel="noopener" class="direct-channel-card wa-channel">
+          <div class="channel-icon">💬</div>
+          <div class="channel-info">
+            <strong data-i18n="waChannelTitle">واتساب مباشر</strong>
+            <span dir="ltr">+2173083468</span>
+          </div>
+          <span class="channel-arrow">↗</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div id="aiCallModal" class="modal-backdrop" aria-hidden="true">
+    <div class="call-modal-card" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span class="call-avatar">🤖</span>
+          <div>
+            <div class="mode-tag" data-i18n="callBadge">مستشار كلاريكس المدرّب على المحركات الـ 8</div>
+            <h3 data-i18n="callTitle">المساعد الذكي</h3>
+            <p data-i18n="callSub">احكِ مشكلتك أو اختر موضوعك، ويرشدك الروبوت فوراً للمحرك المناسب ويعطيك خطة واضحة.</p>
+          </div>
+        </div>
+        <button id="closeCallModal" class="btn-close" type="button" onclick="closeAnyOpenModal(this)">✕</button>
+      </div>
+
+      <div class="call-status-bar">
+        <div class="call-wave" id="callWave">
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <div id="callStateText" class="call-state-text" data-i18n="callReadyState">جاهز للمكالمة الصوتية أو النصية مع مستشار كلاريكس</div>
+        <button id="toggleLiveCallBtn" class="btn-primary" type="button" data-i18n="startSpeakBtn">🎙️ ابدأ التحدث الآن</button>
+      </div>
+
+      <div class="call-topics" id="callTopicsList">
+        <button type="button" class="preset-chip" data-call-topic="profit" data-i18n="topicProfit">💰 حساب صافي الربح ونقطة التعادل</button>
+        <button type="button" class="preset-chip" data-call-topic="split" data-i18n="topicSplit">🧮 تسوية المصاريف المشتركة بين الشركاء</button>
+        <button type="button" class="preset-chip" data-call-topic="invoice" data-i18n="topicInvoice">🧾 إصدار فاتورة أو عرض سعر للطباعة</button>
+        <button type="button" class="preset-chip" data-call-topic="debt" data-i18n="topicDebt">📅 جدولة الأقساط وتاريخ تصفية الديون</button>
+        <button type="button" class="preset-chip" data-call-topic="contract" data-i18n="topicContract">🛡️ كشف فخاخ العقود وتعديلها</button>
+      </div>
+
+      <div id="callTranscriptBox" class="call-transcript-box">
+        <div class="bot-msg" id="initialBotGreeting" data-i18n="initialBotMsg">أهلاً بك في Clarix AI! أنا مدرّب على جميع المحركات الـ 8. اضغط على «ابدأ التحدث الآن» أو اختر أحد المواضيع أعلاه وسأرشدك للمحرك الأنسب فوراً.</div>
+      </div>
+
+      <div class="call-input-row">
+        <input id="callTextInput" type="text" placeholder="أو اكتب سؤالك هنا للمستشار..." />
+        <button id="sendCallTextBtn" class="btn-primary" type="button" data-i18n="sendBtn">إرسال</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="settingsModal" class="modal-backdrop" aria-hidden="true">
+    <div class="settings-card" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <div>
+          <div class="mode-tag" data-i18n="settingsBadge">تخصيص التجربة</div>
+          <h3 data-i18n="settingsTitle">إعدادات الموقع البسيطة</h3>
+        </div>
+        <button id="closeSettingsModal" class="btn-close" type="button" onclick="closeAnyOpenModal(this)">✕</button>
+      </div>
+
+      <div class="settings-list">
+        <div class="setting-item">
+          <div>
+            <strong data-i18n="fontSizeTitle">حجم الخط المريح للقراءة</strong>
+            <p data-i18n="fontSizeDesc">تكبير أو تصغير النصوص داخل الموقع والأدوات</p>
+          </div>
+          <div class="seg-btns">
+            <button type="button" class="seg-btn active" data-font-size="normal" data-i18n="fontNormal">عادي</button>
+            <button type="button" class="seg-btn" data-font-size="large" data-i18n="fontLarge">كبير</button>
+          </div>
+        </div>
+
+        <div class="setting-item">
+          <div>
+            <strong data-i18n="defCurrencyTitle">العملة الافتراضية في محركات المال</strong>
+            <p data-i18n="defCurrencyDesc">تظهر تلقائياً عند فتح محركات الربح والفواتير</p>
+          </div>
+          <div class="seg-btns">
+            <button type="button" class="seg-btn active" data-currency="USD">USD ($)</button>
+            <button type="button" class="seg-btn" data-currency="EUR">EUR (€)</button>
+            <button type="button" class="seg-btn" data-currency="SYP">SYP</button>
+          </div>
+        </div>
+
+        <div class="setting-item">
+          <div>
+            <strong data-i18n="voiceToggleTitle">نطق ردود المستشار الذكي صوتياً</strong>
+            <p data-i18n="voiceToggleDesc">قراءة رد روبوت كلاريكس بصوت واضح أثناء المكالمة</p>
+          </div>
+          <label class="switch">
+            <input id="voiceReplyToggle" type="checkbox" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-sitemap-grid">
+        <div class="footer-brand-col">
+          <div class="footer-brand">
+            <img src="./logo.png" alt="Clarix AI" class="footer-logo-mini" />
+            <div>
+              <strong class="footer-brand-name">Clarix AI</strong> — <span dir="ltr">@clarix0_ai</span>
+              <div class="footer-sub" data-i18n="footerTag">محركات ذكية تحل أعقد المشاكل بدقة</div>
+            </div>
+          </div>
+          <div class="footer-controls" style="margin-top: 14px;">
+            <button id="openAiCallBtn" class="btn-call-nav" type="button" data-i18n="aiCallNav">📞 المساعد الذكي</button>
+            <button id="navHistoryBtn" class="btn-ghost" type="button"><span data-i18n="historyNav">🗂️ السجل المحفوظ (0/3)</span></button>
+            <button id="navContactBtn" class="btn-ghost" type="button" data-i18n="contactNav">تواصل معنا ↗</button>
+            <button id="settingsBtn" class="btn-settings" type="button" aria-label="Settings" data-i18n="settingsBtn">⚙️ الإعدادات</button>
+            <button id="langToggle" class="btn-lang" type="button">English</button>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h4 class="footer-col-title" data-i18n="footerCompanyCol">شركة</h4>
+          <ul class="footer-link-list">
+            <li><button type="button" class="footer-link-btn" onclick="openPolicyDocModal('use_cases')" data-i18n="linkUseCases">حالات الاستخدام ↗</button></li>
+            <li><button type="button" class="footer-link-btn" onclick="openContactChannelsModal()" data-i18n="linkContact">اتصال وتواصل ↗</button></li>
+            <li><button type="button" class="footer-link-btn" onclick="openPolicyDocModal('security')" data-i18n="linkSecurity">حماية وأمان ↗</button></li>
+            <li><button type="button" class="footer-link-btn" onclick="openPolicyDocModal('refund_policy')" data-i18n="linkRefund">سياسة الاشتراك والإلغاء ↗</button></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4 class="footer-col-title" data-i18n="footerLegalCol">قانوني</h4>
+          <ul class="footer-link-list">
+            <li><button type="button" class="footer-link-btn" onclick="openPolicyDocModal('user_policy')" data-i18n="linkPrivacy">سياسة الخصوصية ↗</button></li>
+            <li><button type="button" class="footer-link-btn" onclick="openPolicyDocModal('terms')" data-i18n="linkTerms">شروط الخدمة</button></li>
+            <li><button type="button" class="footer-link-btn" onclick="openPolicyDocModal('cookies')" data-i18n="linkCookies">سياسة ملفات تعريف الارتباط</button></li>
+            <li><button type="button" class="footer-link-btn" onclick="openPolicyDocModal('subprocessors')" data-i18n="linkSubprocessors">المعالجات الفرعية</button></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <div id="proSubModal" class="modal-backdrop" aria-hidden="true">
+    <div class="simple-modal-card pro-modal-card" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <div>
+          <div class="mode-tag" data-i18n="proModalBadge">اشتراك Clarix AI Pro • خطط واضحة وموثوقة</div>
+          <h3 data-i18n="proModalTitle">الترقية إلى الاشتراك المدفوع</h3>
+          <p data-i18n="proModalSub">اختر الباقة المناسبة لعملك واطّلع على طرق الدفع الآمنة والمعتمدة.</p>
+        </div>
+        <button id="closeProModal" class="btn-close" type="button" onclick="closeAnyOpenModal(this)">✕</button>
+      </div>
+
+      <div class="cycle-toggle-bar" style="margin-top:14px;">
+        <button type="button" id="modalCycleMonthly" class="cycle-btn active" onclick="setBillingCycle('monthly')" data-i18n="cycleMonthly">شهري</button>
+        <button type="button" id="modalCycleYearly" class="cycle-btn" onclick="setBillingCycle('yearly')" data-i18n="cycleYearly">سنوي (وفر شهرين)</button>
+      </div>
+
+      <div class="three-plans-grid" style="margin-top:12px;">
+        <div class="tier-card tier-pro">
+          <div class="plan-badge highlight-badge" data-i18n="tierPro">البرو</div>
+          <div class="plan-price" id="modalPricePro">$2<span>/شهر</span></div>
+          <ul class="plan-perks">
+            <li>✓ استخدام غير محدود لجميع الأدوات الـ 15</li>
+            <li>✓ فواتير وعروض أسعار بهوية وشعار مخصص</li>
+            <li>✓ تصدير Excel/CSV + دفتر العملاء والأرباح</li>
+            <li>✓ إرسال مباشر لواتساب بدون علامة المنصة</li>
+          </ul>
+          <button type="button" class="btn-primary select-plan-btn" data-plan-key="pro" data-i18n="chooseProTierBtn">اختيار البرو</button>
+        </div>
+
+        <div class="tier-card tier-ultra">
+          <div class="plan-badge" style="background:#ccfbf1; color:#0f766e;" data-i18n="tierUltra">الألترا</div>
+          <div class="plan-price" id="modalPriceUltra">$20<span>/شهر</span></div>
+          <ul class="plan-perks">
+            <li>✓ كل مزايا البرو + تصدير تقويم الموبايل (.ics)</li>
+            <li>✓ بطاقات مشاركة ومعاينة تفاعلية للعملاء</li>
+            <li>✓ أرشيف سجل دائم غير محدود + قوالب سريعة</li>
+            <li>✓ متابعة الخطط والمهام اليومية داخل لوحتك</li>
+          </ul>
+          <button type="button" class="btn-primary ultra-btn select-plan-btn" data-plan-key="ultra" data-i18n="chooseUltraTierBtn">اختيار الألترا</button>
+        </div>
+
+        <div class="tier-card tier-super">
+          <div class="plan-badge" style="background:#fef3c7; color:#92400e;" data-i18n="tierSuper">سوبر ألترا</div>
+          <div class="plan-price" id="modalPriceSuper">$100<span>/شهر</span></div>
+          <ul class="plan-perks">
+            <li>✓ صلاحيات أعمال كاملة مفتوحة بالكامل</li>
+            <li>✓ جداول وتحليلات متقدمة للفرق والمشاريع</li>
+            <li>✓ أولوية قصوى وتخصيص كامل للهوية والتقارير</li>
+            <li>✓ وصول فوري لكافة الميزات والتحديثات</li>
+          </ul>
+          <button type="button" class="btn-primary super-btn select-plan-btn" data-plan-key="super" data-i18n="chooseSuperTierBtn">اختيار سوبر ألترا</button>
+        </div>
+      </div>
+
+      <div id="cancelSubBox" class="cancel-sub-box hidden-btn">
+        <span data-i18n="activeSubNotice">اشتراكك المدفوع مُفعّل حالياً.</span>
+        <button id="cancelSubscriptionBtn" type="button" class="btn-cancel-sub" data-i18n="cancelSubBtn">إلغاء الاشتراك</button>
+      </div>
+
+            <div class="tier-comparison-strip">
+        <div class="tcomp-item">
+          <strong>البرو ($2/شهر • $20/سنة)</strong>
+          <span>مثالي للمستقلين: فواتير بهوية + Excel + أرباح وفرق صرف</span>
+        </div>
+        <div class="tcomp-item">
+          <strong>الألترا ($20/شهر • $200/سنة)</strong>
+          <span>مثالي للأعمال النشطة: تقويم (.ics) + مشاركة تفاعلية + أرشيف مفتوح</span>
+        </div>
+        <div class="tcomp-item">
+          <strong>سوبر ألترا ($100/شهر • $1000/سنة)</strong>
+          <span>مثالي للشركات والفرق: وصول كامل لكل الأدوات والتقارير والأولوية</span>
+        </div>
+      </div>
+
+      <div class="payment-methods-box">
+        <h4 data-i18n="payMethodsTitle">طرق الدفع المضمونة والآمنة</h4>
+        <p class="payment-trust-note" data-i18n="payMethodsNote">
+          تتم المدفوعات الإلكترونية عبر بوابات دفع عالمية موثوقة ومشفرة (Stripe / Apple Pay / Google Pay / Visa / Mastercard). وللمناطق التي تتطلب تنسيقاً مباشراً، تتوفر قنوات تواصل رسمية موثقة لتأكيد الاشتراك وإصدار فاتورة.
+        </p>
+
+        <div class="payment-options-list">
+          <label class="pay-option-card active">
+            <input type="radio" name="clarixPayMethod" value="card" checked />
+            <div>
+              <strong data-i18n="payOpt1Title">💳 بطاقات Visa / Mastercard وApple Pay / Google Pay</strong>
+              <span data-i18n="payOpt1Sub">دفع إلكتروني مشفر عبر بوابة دفع معتمدة مع إيصال فوري</span>
+            </div>
+          </label>
+
+          <label class="pay-option-card">
+            <input type="radio" name="clarixPayMethod" value="direct" />
+            <div>
+              <strong data-i18n="payOpt2Title">🛡️ تأكيد مباشر عبر القنوات الرسمية لـ Clarix AI</strong>
+              <span data-i18n="payOpt2Sub">تواصل مباشر عبر @clarix0_ai أو الرقم المعتمد لتفعيل الاشتراك</span>
+            </div>
+          </label>
+        </div>
+
+        <div class="form-row-2" style="margin-top:12px;">
+          <div class="form-group">
+            <label for="proMonthlyLinkInput" data-i18n="monthlyLinkLbl">رابط الدفع الشهري (Stripe / LemonSqueezy)</label>
+            <input id="proMonthlyLinkInput" type="url" placeholder="https://buy.stripe.com/..." />
+          </div>
+          <div class="form-group">
+            <label for="proYearlyLinkInput" data-i18n="yearlyLinkLbl">رابط الدفع السنوي (Stripe / LemonSqueezy)</label>
+            <input id="proYearlyLinkInput" type="url" placeholder="https://buy.stripe.com/..." />
+          </div>
+        </div>
+
+        <div class="pro-checkout-actions">
+          <button id="confirmProRequestBtn" type="button" class="btn-primary" data-i18n="confirmProBtn">تأكيد طلب الاشتراك وحفظ الاختيار</button>
+          <a href="https://x.com/clarix0_ai" target="_blank" rel="noopener" class="btn-ghost" data-i18n="verifyOfficialBtn">التحقق من الحساب الرسمي @clarix0_ai ↗</a>
+        </div>
+        <div id="proCheckoutStatus" class="saved-notice hidden-btn"></div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Pro CRM & Monthly Revenue Analytics Modal -->
+  <div id="proWorkspaceModal" class="modal-backdrop" aria-hidden="true">
+    <div class="simple-modal-card pro-modal-card" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <div>
+          <div class="mode-tag" data-i18n="crmBadge">مساحة أعمال Pro • دفتر العملاء وملخص الأرباح</div>
+          <h3 data-i18n="crmTitle">لوحة الأرباح الشهرية ودفتر العملاء</h3>
+          <p data-i18n="crmSub">تابع إجمالي فواتيرك وأرباحك المسجلة، واحفظ عملاءك الدائمين لإصدار الفواتير بضغطة واحدة.</p>
+        </div>
+        <button id="closeProWorkspaceModal" class="btn-close" type="button" onclick="closeAnyOpenModal(this)">✕</button>
+      </div>
+
+      <div id="monthlySummaryStrip" class="acc-stats-strip" style="margin-top:14px;"></div>
+
+      <div class="dash-inner-tabs" role="tablist">
+        <button type="button" class="dash-tab-btn active" data-dash-tab="clients" onclick="switchDashboardTab('clients', this)">👥 العملاء والفواتير</button>
+        <button type="button" class="dash-tab-btn" data-dash-tab="tasks" onclick="switchDashboardTab('tasks', this)">✅ المهام والخطط</button>
+        <button type="button" class="dash-tab" data-dash-tab="team" onclick="switchDashboardTab('team', this)">🛡️ الفريق والنسخ الاحتياطي</button>
+      </div>
+
+      <div id="dashTabClients" class="dash-tab-pane">
+        <div class="result-block" style="margin-top:12px;">
+          <h4 data-i18n="crmAddClientTitle">➕ إضافة عميل دائم إلى دفترك</h4>
+          <div class="form-row-2" style="margin-top:8px;">
+            <div class="form-group">
+              <input id="crmClientName" type="text" placeholder="اسم العميل أو الشركة" />
+            </div>
+            <div class="form-group">
+              <input id="crmClientPhone" type="text" placeholder="رقم الواتساب / الهاتف" />
+            </div>
+          </div>
+          <div class="action-row" style="margin-top:8px;">
+            <button id="saveCrmClientBtn" type="button" class="btn-primary" style="padding:9px 16px;" data-i18n="crmSaveBtn">حفظ العميل في الدفتر ✓</button>
+            <button id="exportMonthlyReportBtn" type="button" class="btn-sample" data-i18n="crmExportBtn">📊 تصدير تقرير الشهر Excel</button>
+          </div>
+        </div>
+
+        <div class="result-block" style="margin-top:12px;">
+          <h4 data-i18n="crmSavedListTitle">👥 العملاء المحفوظون (اضغط لإصدار فاتورة فورية)</h4>
+          <div id="crmClientsList" class="history-archive-list" style="max-height:30vh;"></div>
+        </div>
+      </div>
+
+      <div id="dashTabTasks" class="dash-tab-pane hidden-btn">
+        <div class="result-block" style="margin-top:12px;">
+          <h4 data-i18n="activeTrackerTitle">✅ متابعة المهام والخطط المحفوظة</h4>
+          <div id="dashboardActiveTasks" class="history-archive-list" style="max-height:36vh;"></div>
+        </div>
+      </div>
+
+      <div id="dashTabTeam" class="dash-tab-pane hidden-btn">
+        <div id="founderAdminPane" class="hidden-btn"></div>
+        <div id="teamSeatsSection" class="result-block" style="margin-top:12px;">
+          <h4 data-i18n="teamSeatsTitle">👥 مقاعد الفريق والشركة (Team Seats — حتى 5 أعضاء)</h4>
+          <p style="font-size:0.83rem; color:#475569; margin-bottom:8px;" data-i18n="teamSeatsSub">أنشئ رابط دعوة لأعضاء فريقك للعمل بنفس ترويسة الشركة ودفتر العملاء.</p>
+          <div class="form-row-2" style="margin-top:6px;">
+            <div class="form-group">
+              <input id="teamMemberName" type="text" placeholder="اسم العضو أو القسم (مثال: المبيعات)" />
+            </div>
+            <div class="form-group">
+              <input id="teamMemberRole" type="text" placeholder="الدور (مثال: محاسب / مدير مشاريع)" />
+            </div>
+          </div>
+          <div class="action-row" style="margin-top:8px;">
+            <button type="button" class="btn-primary" style="padding:8px 14px; font-size:0.85rem;" onclick="addTeamSeatMember()" data-i18n="addSeatBtn">＋ إنشاء دعوة عضو</button>
+          </div>
+          <div id="teamSeatsList" style="margin-top:10px;"></div>
+        </div>
+
+        <div class="backup-actions-bar">
+          <button type="button" class="btn-sample" onclick="exportClarixFullBackup()">💾 تصدير نسخة احتياطية كاملة (JSON)</button>
+          <button type="button" class="btn-sample" onclick="document.getElementById('clarixBackupImportInput').click()">📂 استعادة نسخة احتياطية</button>
+          <input id="clarixBackupImportInput" type="file" accept=".json,application/json" hidden onchange="importClarixFullBackup(this)" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Shared Interactive Result Preview Modal -->
+  <div id="sharedPreviewModal" class="modal-backdrop" aria-hidden="true">
+    <div class="simple-modal-card account-enterprise-card" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <div>
+          <div class="mode-tag" data-i18n="sharedBadge">بطاقة مشاركة تفاعلية • Clarix AI</div>
+          <h3 id="sharedPreviewTitle" data-i18n="sharedTitle">معاينة النتيجة والعرض التفاعلي</h3>
+          <p id="sharedPreviewSub" data-i18n="sharedSub">نسخة جاهزة للمشاركة مع العميل أو الشريك أو الزميل.</p>
+        </div>
+        <button id="closeSharedPreviewModal" class="btn-close" type="button" onclick="closeAnyOpenModal(this)">✕</button>
+      </div>
+      <div id="sharedPreviewBody" class="output-content" style="margin-top:14px; min-height:180px;"></div>
+      <div class="action-row" style="margin-top:14px;">
+        <button type="button" class="btn-primary" onclick="window.print()" data-i18n="printBtn">🧾 طباعة / PDF</button>
+        <button type="button" class="btn-sample" onclick="document.getElementById('sharedPreviewModal')?.classList.remove('open');" data-i18n="closeBtn">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Hidden User Policy & Terms of Use Modal (Bilingual AR/EN) -->
+  <div id="userPolicyModal" class="modal-backdrop" aria-hidden="true">
+    <div class="simple-modal-card account-enterprise-card" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <div>
+          <div id="policyModalBadge" class="mode-tag">Clarix AI • Last Updated: December 2026</div>
+          <h3 id="policyModalTitle">User Policy & Terms of Use — Clarix AI</h3>
+          <p id="policyModalSub">سياسة المستخدم وشروط الاستخدام لمنصة Clarix AI</p>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button type="button" id="policyLangToggleBtn" class="btn-lang" onclick="togglePolicyModalLang()">English / العربية</button>
+          <button id="closeUserPolicyModal" class="btn-close" type="button" onclick="closeAnyOpenModal(this)">✕</button>
+        </div>
+      </div>
+      <div id="userPolicyContent" class="info-doc-body" style="max-height:62vh; overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  
+  <script>
+    function closeAnyOpenModal(triggerEl) {
+      try {
+        if (triggerEl && triggerEl.closest) {
+          var parentModal = triggerEl.closest('.modal-backdrop');
+          if (parentModal) {
+            parentModal.classList.remove('open');
+            parentModal.style.removeProperty('display');
+            parentModal.setAttribute('aria-hidden', 'true');
+            if (parentModal.id === 'workspaceModal') {
+              try { if (typeof stopVoiceIfActive === 'function') stopVoiceIfActive(); } catch (e) {}
+              if (typeof quotaTimerInterval !== 'undefined' && quotaTimerInterval) {
+                clearInterval(quotaTimerInterval);
+                quotaTimerInterval = null;
+              }
+              if (typeof activeToolId !== 'undefined') activeToolId = null;
+            }
+            return;
+          }
+        }
+      } catch (err) {}
+      document.querySelectorAll('.modal-backdrop.open').forEach(function(m) {
+        m.classList.remove('open');
+        m.style.removeProperty('display');
+        m.setAttribute('aria-hidden', 'true');
+      });
+    }
+  </script>
+
+  <script src="./app.js"></script>
+</body>
+</html>
