@@ -24,20 +24,23 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Capacitor dependencies
-        run: npm install
-
-      - name: Initialize Android project & generate Official Logo Icons/Splash
+      - name: Prepare Android SDK & Licenses
         run: |
-          npx cap add android
-          npx @capacitor/assets generate --android
+          export ANDROID_HOME=/usr/local/lib/android/sdk
+          export ANDROID_SDK_ROOT=$ANDROID_HOME
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses >/dev/null 2>&1 || true
+          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Install dependencies & sync Capacitor
+        run: |
+          export ANDROID_HOME=/usr/local/lib/android/sdk
+          npm install --no-audit --no-fund
+          npx cap add android || true
           npx cap sync android
 
-      - name: Build Debug APK with Gradle
+      - name: Build Debug APK
         run: |
+          export ANDROID_HOME=/usr/local/lib/android/sdk
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
